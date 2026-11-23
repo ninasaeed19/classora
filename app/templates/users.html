@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users | Classora</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .users-page {
+            max-width: 1100px;
+            margin: 50px auto;
+            padding: 30px;
+        }
+
+        .users-page h1 {
+            color: #653D49;
+            font-family: Georgia, serif;
+            margin-bottom: 10px;
+        }
+
+        .users-form, .users-table {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 25px;
+            border: 1px solid #EAE1DD;
+        }
+
+        .users-form h2, .users-table h2 {
+            color: #653D49;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .users-form form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .users-form input, .users-form select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #EAE1DD;
+            border-radius: 7px;
+            background: #FAF8F5;
+        }
+
+        .users-form button {
+            padding: 12px;
+            border: none;
+            border-radius: 7px;
+            background: #653D49;
+            color: white;
+            cursor: pointer;
+        }
+
+        .users-table table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .users-table th, .users-table td {
+            padding: 13px;
+            border-bottom: 1px solid #EAE1DD;
+            font-size: 13px;
+        }
+
+        .users-table th {
+            color: #946B75;
+        }
+
+        .users-message {
+            margin-top: 15px;
+            color: #653D49;
+        }
+
+        .users-back {
+            display: inline-block;
+            margin-top: 25px;
+            color: #653D49;
+        }
+
+        @media (max-width: 650px) {
+            .users-form form {
+                grid-template-columns: 1fr;
+            }
+
+            .users-table {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="users-page">
+        <p class="small-label">CLASSORA ADMINISTRATION</p>
+        <h1>User Management</h1>
+        <p>Create accounts and manage the users registered in Classora.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="users-message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="users-form">
+            <h2>Create a new account</h2>
+
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <input type="text" name="name" placeholder="Full name" required>
+
+                <input type="email" name="email" placeholder="Email address" required>
+
+                <input type="password" name="password" placeholder="Password (minimum 8 characters)" minlength="8" required>
+
+                <select name="role" required>
+                    <option value="">Select a role</option>
+                    <option value="student">Student</option>
+                    <option value="lecturer">Lecturer</option>
+                    <option value="admin">Admin</option>
+                    <option value="it">IT</option>
+                </select>
+
+                <button type="submit">Create Account</button>
+            </form>
+        </section>
+
+        <section class="users-table">
+            <h2>Registered Users</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.name }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.role|capitalize }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4">No users found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <a class="users-back" href="{{ url_for('main.dashboard') }}">Back to dashboard</a>
+    </main>
+
+</body>
+</html>

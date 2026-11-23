@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Classora</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <h2>Classora</h2>
+
+        <div>
+            <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+            <form method="POST" action="{{ url_for('main.logout') }}" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="logout-button">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+
+        <div class="dashboard-welcome">
+            <p class="dashboard-label">YOUR DASHBOARD</p>
+            <h1>Hello, {{ user.name }}!</h1>
+            <p>Welcome to your Classora account.</p>
+        </div>
+
+        <div class="dashboard-card">
+            <h2>Account Information</h2>
+
+            <p><strong>Name:</strong> {{ user.name }}</p>
+            <p><strong>Email:</strong> {{ user.email }}</p>
+            <p><strong>Role:</strong> {{ user.role|capitalize }}</p>
+        </div>
+
+        {% if user.role == "admin" %}
+            <div class="dashboard-card">
+                <h2>User Management</h2>
+                <p>Create and manage accounts for Classora users.</p>
+                <a href="{{ url_for('main.manage_users') }}" class="button">
+                    Manage Users
+                </a>
+            </div>
+        {% elif user.role == "student" %}
+            <div class="dashboard-card">
+                <h2>Student Area</h2>
+                <p>You are logged in as a student.</p>
+            </div>
+        {% elif user.role == "lecturer" %}
+            <div class="dashboard-card">
+                <h2>Lecturer Area</h2>
+                <p>You are logged in as a lecturer.</p>
+            </div>
+        {% elif user.role == "it" %}
+            <div class="dashboard-card">
+                <h2>IT Area</h2>
+                <p>You are logged in as an IT administrator.</p>
+            </div>
+        {% endif %}
+
+    </div>
+
+</body>
+</html>
