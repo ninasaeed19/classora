@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Environment variables, database, and logs
+.env
+.env.*
+instance/
+logs/
+
+# macOS & Editors
+.DS_Store
+.vscode/
+.idea/
