@@ -15,6 +15,15 @@ class User(UserMixin, db.Model):
     password_hash = db.Column(db.String(256), nullable=False)
     role = db.Column(db.String(20), nullable=False, default="student")
 
+    university_id = db.Column(db.String(50), unique=True, nullable=True)
+    suspended = db.Column(db.Boolean, nullable=False, default=False)
+    must_change_password = db.Column(db.Boolean, nullable=False, default=False)
+    session_version = db.Column(db.Integer, nullable=False, default=0)
+
+    @property
+    def is_active(self):
+        return not self.suspended
+
     courses_taught = db.relationship(
         "Course", back_populates="lecturer",
         foreign_keys="Course.lecturer_id"

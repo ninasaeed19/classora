@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Materials | Classora</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('main.manage_courses') }}">Courses</a>
+
+        <form action="{{ url_for('main.logout') }}" method="POST" class="logout-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="logout-button">Logout</button>
+        </form>
+    </nav>
+
+    <main class="dashboard-container">
+        <h1>{{ course.title }} Materials</h1>
+        <p>Upload and manage learning materials for this course.</p>
+
+        <section class="dashboard-card">
+            <h2>Upload New Material</h2>
+
+            <form method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <label>Material Title</label>
+                <input type="text" name="title" required>
+
+                <label>Description</label>
+                <textarea name="description"></textarea>
+
+                <label>Select File</label>
+                <input type="file" name="file"
+                       accept=".pdf,.ppt,.pptx,.doc,.docx" required>
+
+                <button type="submit" class="button">Upload Material</button>
+            </form>
+        </section>
+
+        <section class="dashboard-card">
+            <h2>Uploaded Materials</h2>
+
+            {% if materials %}
+                {% for material in materials %}
+                    <div>
+                        <h3>{{ material.title }}</h3>
+                        <p>{{ material.description }}</p>
+                        <p>File: {{ material.file_name }}</p>
+                        <a href="{{ url_for('main.download_material', material_id=material.id) }}">
+                            Download File
+                        </a>
+                    </div>
+                    <hr>
+                {% endfor %}
+            {% else %}
+                <p>No materials have been uploaded yet.</p>
+            {% endif %}
+        </section>
+
+        <a href="{{ url_for('main.manage_courses') }}">Back to Courses</a>
+    </main>
+
+</body>
+</html>

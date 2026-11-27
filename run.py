@@ -1,5 +1,4 @@
 from dotenv import load_dotenv
-import os
 
 load_dotenv()
 
@@ -9,7 +8,8 @@ app = create_app()
 
 if __name__ == "__main__":
     app.run(
-        debug=os.environ.get("FLASK_DEBUG", "false").lower() == "true",
-        port=5001
+        host="127.0.0.1",
+        port=5001,
+        debug=False,
+        ssl_context=("certs/cert.pem", "certs/key.pem")
     )
-

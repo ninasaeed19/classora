@@ -106,6 +106,9 @@ def create_app():
 
     from app.mfa import init_mfa, required, record, start
     init_mfa(app)
+    from app.accounts import migrate_accounts, enforce_account
+    migrate_accounts(app)
+    app.before_request(enforce_account)
 
     @app.before_request
     def enforce_mfa():

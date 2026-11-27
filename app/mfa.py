@@ -39,6 +39,7 @@ def required(user):
 def start(user):
     session.clear()
     session['mfa_uid'] = user.id
+    session['mfa_version'] = user.session_version
     session['mfa_until'] = time.time() + 300
     session['mfa_attempts'] = 0
     return redirect(url_for('main.mfa_verify' if record(user.id) else 'main.mfa_setup'))
@@ -48,7 +49,8 @@ def pending():
     if session.get('mfa_until', 0) < time.time() or session.get('mfa_attempts', 0) >= 5:
         session.clear()
         return None
-    return db.session.get(User, session.get('mfa_uid')) if session.get('mfa_uid') else None
+    user = db.session.get(User, session.get('mfa_uid')) if session.get('mfa_uid') else None
+    return user if user and not user.suspended and user.session_version == session.get('mfa_version') else None
 
 
 def step_for(secret, code):
@@ -71,6 +73,7 @@ def finish(user):
     session.permanent = True
     login_user(user)
     session["mfa_verified"] = True
+    session["account_version"] = user.session_version
     security_logger.info(f'MFA login successful: User ID {user.id}')
 
 

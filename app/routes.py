@@ -90,41 +90,6 @@ def home():
     return render_template("home.html")
 
 
-@main.route("/register", methods=["GET", "POST"])
-def register():
-    if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        email = request.form.get("email", "").strip().lower()
-        password = request.form.get("password", "")
-
-        error = validate_user_input(name, email, password)
-
-        if error:
-            flash(error)
-            return redirect(url_for("main.register"))
-
-        existing_user = User.query.filter_by(email=email).first()
-
-        if existing_user:
-            flash("This email is already registered.")
-            return redirect(url_for("main.register"))
-
-        user = User(name=name, email=email, role="student")
-        user.set_password(password)
-
-        db.session.add(user)
-        db.session.commit()
-
-        security_logger.info(
-            f"New account registered: User ID {user.id}"
-        )
-
-        flash("Your account has been created successfully!")
-        return redirect(url_for("main.login"))
-
-    return render_template("register.html")
-
-
 @main.route("/login", methods=["GET", "POST"])
 @limiter.limit("5 per minute", methods=["POST"])
 def login():
@@ -134,7 +99,7 @@ def login():
 
         user = User.query.filter_by(email=email).first()
 
-        if user and login_attempt(user.id) and len(password) <= 128 and user.check_password(password) and login_attempt(user.id, True):
+        if user and not user.suspended and login_attempt(user.id) and len(password) <= 128 and user.check_password(password) and login_attempt(user.id, True):
             from app.mfa import start, required, record
             if required(user) or record(user.id):
                 return start(user)
@@ -146,6 +111,7 @@ def login():
             )
 
             login_user(user)
+            session["account_version"] = user.session_version
             flash("Welcome back!")
             return redirect(url_for("main.dashboard"))
 
@@ -232,53 +198,6 @@ def admin_dashboard():
 @role_required("it")
 def it_dashboard():
     return render_template("dashboard.html", user=current_user)
-
-
-@main.route("/users", methods=["GET", "POST"])
-@login_required
-@role_required("admin")
-def manage_users():
-    if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        email = request.form.get("email", "").strip().lower()
-        password = request.form.get("password", "")
-        role = request.form.get("role", "").strip().lower()
-
-        error = validate_user_input(name, email, password)
-
-        if error:
-            flash(error)
-            return redirect(url_for("main.manage_users"))
-
-        allowed_roles = ["student", "lecturer", "admin", "it"]
-
-        if role not in allowed_roles:
-            flash("Invalid role selected.")
-            return redirect(url_for("main.manage_users"))
-
-        existing_user = User.query.filter_by(email=email).first()
-
-        if existing_user:
-            flash("This email is already registered.")
-            return redirect(url_for("main.manage_users"))
-
-        new_user = User(name=name, email=email, role=role)
-        new_user.set_password(password)
-
-        db.session.add(new_user)
-        db.session.commit()
-
-        security_logger.info(
-            f"Admin created account: User ID {new_user.id}, "
-            f"Role: {new_user.role}"
-        )
-
-        flash("User account created successfully!")
-        return redirect(url_for("main.manage_users"))
-
-    users = User.query.order_by(User.id).all()
-
-    return render_template("users.html", users=users)
 
 
 # Course management
@@ -789,3 +708,6 @@ def edit_assignment(assignment_id):
 
 from app.mfa import register_routes
 register_routes(main)
+
+from app.accounts import register_routes as account_routes
+account_routes(main)
