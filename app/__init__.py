@@ -2,8 +2,8 @@
 import os
 from datetime import timedelta
 
-from flask import Flask, render_template
-from flask_login import LoginManager
+from flask import Flask, render_template, request, redirect, url_for, session
+from flask_login import LoginManager, current_user
 from flask_wtf.csrf import CSRFProtect, generate_csrf
 
 from app.models import db, User
@@ -15,12 +15,30 @@ csrf = CSRFProtect()
 
 def create_app():
     app = Flask(__name__)
+
     @app.after_request
     def add_security_headers(response):
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
 
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; "
+            "script-src 'self'; "
+            "style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' data:; "
+            "font-src 'self'; "
+            "connect-src 'self'; "
+            "form-action 'self'; "
+            "base-uri 'self'; "
+            "frame-ancestors 'none'; "
+            "object-src 'none'"
+        )
+
+        if current_user.is_authenticated or request.path.startswith("/mfa/"):
+            response.headers["Cache-Control"] = "no-store"
+        if app.config["SESSION_COOKIE_SECURE"]:
+            response.headers["Strict-Transport-Security"] = "max-age=31536000"
         return response
 
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
@@ -35,6 +53,7 @@ def create_app():
     )
 
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
 
     # Session security
     app.config["SESSION_COOKIE_HTTPONLY"] = True
@@ -54,6 +73,7 @@ def create_app():
     csrf.init_app(app)
     limiter.init_app(app)
 
+    login_manager.session_protection = "strong"
     login_manager.login_view = "main.login"
 
     app.jinja_env.globals["csrf_token"] = generate_csrf
@@ -83,5 +103,17 @@ def create_app():
 
     from app.routes import main
     app.register_blueprint(main)
+
+    from app.mfa import init_mfa, required, record, start
+    init_mfa(app)
+
+    @app.before_request
+    def enforce_mfa():
+        if current_user.is_authenticated and (required(current_user) or record(current_user.id)) and not session.get("mfa_verified") and request.endpoint not in ("main.logout", "static"):
+            from flask_login import logout_user
+            user = current_user._get_current_object()
+            logout_user()
+            session.clear()
+            return redirect(url_for("main.login"))
 
     return app

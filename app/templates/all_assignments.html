@@ -1,0 +1,12 @@
+{% extends 'learning_base.html' %}
+{% block content %}
+<h1>{% if current_user.role == 'student' %}My Assignments{% else %}Manage Assignments{% endif %}</h1>
+{% for course in courses %}
+<div class="dashboard-card"><h2>{{ course.code }} - {{ course.title }}</h2>
+<a class="button" href="{{ url_for('main.assignments', course_id=course.id) }}">{% if current_user.role == 'student' %}View assignments{% else %}Create / manage assignments{% endif %}</a>
+{% for a in course.assignments %}<hr><h3>{{ a.title }}</h3><p>Deadline: {{ a.due_date or 'No deadline' }}</p>
+{% if current_user.role == 'student' %}{% set own = a.submissions|selectattr('student_id','equalto',current_user.id)|first %}<p>{{ 'Graded' if own and own.grade else 'Submitted' if own else 'Not submitted' }}</p>{% else %}<p>{{ a.submissions|length }} submissions</p>{% endif %}
+<a class="button" href="{{ url_for('main.assignment_view', assignment_id=a.id) }}">Open assignment</a>
+{% else %}<p>No assignments yet.</p>{% endfor %}</div>
+{% else %}<p>No courses assigned.</p>{% endfor %}
+{% endblock %}

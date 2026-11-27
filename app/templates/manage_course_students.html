@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Students | Classora</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav>
+        <a href="{{ url_for('main.dashboard') }}">Classora</a>
+        <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        <form method="POST" action="{{ url_for('main.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Logout</button>
+        </form>
+    </nav>
+
+    <main class="container">
+        <h1>Manage Students</h1>
+        <h2>{{ course.code }} - {{ course.title }}</h2>
+
+        <p>Assign students to this course or remove students who are already assigned.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p class="{{ category }}">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        {% if students %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for student in students %}
+                        <tr>
+                            <td>{{ student.name }}</td>
+                            <td>{{ student.email }}</td>
+
+                            {% if student.id in assigned_ids %}
+                                <td>Assigned</td>
+                                <td>
+                                    <form method="POST">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="student_id" value="{{ student.id }}">
+                                        <input type="hidden" name="action" value="remove">
+                                        <button type="submit">Remove</button>
+                                    </form>
+                                </td>
+                            {% else %}
+                                <td>Not assigned</td>
+                                <td>
+                                    <form method="POST">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="student_id" value="{{ student.id }}">
+                                        <input type="hidden" name="action" value="assign">
+                                        <button type="submit">Assign</button>
+                                    </form>
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No student accounts exist yet. Create student accounts first.</p>
+        {% endif %}
+
+        <a href="{{ url_for('main.dashboard') }}">Back to Dashboard</a>
+    </main>
+
+</body>
+</html>
+
+
+

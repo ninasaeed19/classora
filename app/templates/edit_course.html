@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Course | Classora</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <h2>Classora</h2>
+        <div>
+            <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+            <form method="POST" action="{{ url_for('main.logout') }}" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="logout-button">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+
+        <div class="dashboard-welcome">
+            <p class="dashboard-label">COURSE MANAGEMENT</p>
+            <h1>Edit Course</h1>
+            <p>Update your course information.</p>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="dashboard-card">
+
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <p>
+                    <label for="code">Course Code</label><br>
+                    <input
+                        type="text"
+                        id="code"
+                        name="code"
+                        maxlength="30"
+                        value="{{ course.code }}"
+                        required
+                    >
+                </p>
+
+                <p>
+                    <label for="title">Course Title</label><br>
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        maxlength="150"
+                        value="{{ course.title }}"
+                        required
+                    >
+                </p>
+
+                <p>
+                    <label for="description">Description</label><br>
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="4"
+                    >{{ course.description or "" }}</textarea>
+                </p>
+
+                {% if current_user.role == "admin" %}
+                    <p>
+                        <label for="lecturer_id">Assigned Lecturer</label><br>
+                        <select id="lecturer_id" name="lecturer_id" required>
+                            {% for lecturer in lecturers %}
+                                <option
+                                    value="{{ lecturer.id }}"
+                                    {% if lecturer.id == course.lecturer_id %}selected{% endif %}
+                                >
+                                    {{ lecturer.name }} ({{ lecturer.email }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </p>
+                {% else %}
+                    <p>
+                        <strong>Assigned Lecturer:</strong> {{ current_user.name }}
+                    </p>
+                {% endif %}
+
+                <button type="submit" class="button">Save Changes</button>
+
+                <a href="{{ url_for('main.manage_courses') }}" class="button">
+                    Cancel
+                </a>
+            </form>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

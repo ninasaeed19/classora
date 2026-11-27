@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | Classora</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <h2>Classora</h2>
+        <div>
+            <a href="{{ url_for('main.dashboard') }}">Dashboard</a><a href="{{ url_for('main.mfa_settings') }}">Security</a>{% if current_user.role in ['admin','lecturer','student'] %}<a href="{{ url_for('main.all_assignments') }}">Assignments</a>{% endif %}
+            <form method="POST" action="{{ url_for('main.logout') }}" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="logout-button">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+
+        <div class="dashboard-welcome">
+            <p class="dashboard-label">STUDENT AREA</p>
+            <h1>Welcome, {{ current_user.name }}</h1>
+            <p>Here you can view the courses assigned to you.</p>
+        </div>
+
+        <div class="dashboard-card">
+            <h2>My Assigned Courses</h2><a class="button" href="{{ url_for('main.student_grades') }}">My Grades</a>
+
+            {% if assigned_courses %}
+                {% for course in assigned_courses %}
+                    <div>
+                        <h3><a href="{{ url_for('main.course_view', course_id=course.id) }}">{{ course.code }} - {{ course.title }}</a></h3><a class="button" href="{{ url_for('main.assignments', course_id=course.id) }}">Assignments</a><a class="button" href="{{ url_for('main.course_view', course_id=course.id) }}">Open Course</a>
+
+                        <p>
+                            {{ course.description or "No course description available." }}
+                        </p>
+
+                        <p>
+                            <strong>Lecturer:</strong>
+                            {{ course.lecturer.name }}
+                        </p>
+                    </div>
+                    <hr>
+                {% endfor %}
+            {% else %}
+                <p>You haven't been assigned to any courses yet.</p>
+                <p>Please contact your lecturer or administrator.</p>
+            {% endif %}
+        </div>
+
+    </div>
+
+</body>
+</html>

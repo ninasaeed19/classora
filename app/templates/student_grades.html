@@ -1,0 +1,3 @@
+{% extends "learning_base.html" %}{% block content %}
+<h1>My grades</h1><div class="dashboard-card">{% for s in submissions %}<h3>{{ s.assignment.course.title }}: {{ s.assignment.title }}</h3>{% if s.grade %}<p>{{ s.grade.score }} / {{ s.assignment.max_grade }}</p><p>{{ s.grade.feedback or '' }}</p>{% else %}<p>Awaiting grading.</p>{% endif %}<hr>{% else %}<p>No submissions yet.</p>{% endfor %}</div>
+{% endblock %}

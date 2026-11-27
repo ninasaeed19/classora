@@ -9,28 +9,36 @@
     <style>
         .users-page {
             max-width: 1100px;
-            margin: 50px auto;
-            padding: 30px;
+            margin: 55px auto;
+            padding: 20px;
         }
 
         .users-page h1 {
-            color: #653D49;
-            font-family: Georgia, serif;
+            color: #30233F;
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
             margin-bottom: 10px;
         }
 
+        .users-page > p {
+            color: #8D8293;
+            font-size: 15px;
+        }
+
         .users-form, .users-table {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
+            background: #FFFFFF;
+            padding: 28px;
+            border-radius: 10px;
             margin-top: 25px;
-            border: 1px solid #EAE1DD;
+            border: 1px solid #E9E1EC;
+            box-shadow: 0 4px 15px rgba(48, 35, 63, 0.04);
         }
 
         .users-form h2, .users-table h2 {
-            color: #653D49;
-            margin-bottom: 20px;
-            font-size: 20px;
+            color: #30233F;
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            margin-bottom: 18px;
         }
 
         .users-form form {
@@ -41,19 +49,40 @@
 
         .users-form input, .users-form select {
             width: 100%;
-            padding: 12px;
-            border: 1px solid #EAE1DD;
+            padding: 13px;
+            border: 1px solid #E9E1EC;
             border-radius: 7px;
-            background: #FAF8F5;
+            background: #FCFAFD;
+            color: #392E40;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+        }
+
+        .users-form input:focus, .users-form select:focus {
+            outline: none;
+            border-color: #80658F;
+            box-shadow: 0 0 0 3px rgba(128, 101, 143, 0.1);
         }
 
         .users-form button {
-            padding: 12px;
+            padding: 13px;
             border: none;
             border-radius: 7px;
-            background: #653D49;
-            color: white;
+            background: #30233F;
+            color: #FFFFFF;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
             cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .users-form button:hover {
+            background: #594267;
+        }
+
+        .users-table {
+            overflow-x: auto;
         }
 
         .users-table table {
@@ -63,24 +92,40 @@
         }
 
         .users-table th, .users-table td {
-            padding: 13px;
-            border-bottom: 1px solid #EAE1DD;
+            padding: 14px;
+            border-bottom: 1px solid #E9E1EC;
             font-size: 13px;
         }
 
         .users-table th {
-            color: #946B75;
+            color: #80658F;
+            font-weight: 700;
+        }
+
+        .users-table td {
+            color: #756B7A;
         }
 
         .users-message {
             margin-top: 15px;
-            color: #653D49;
+            padding: 12px;
+            color: #30233F;
+            background: #E8DFED;
+            border-radius: 7px;
+            font-size: 13px;
         }
 
         .users-back {
             display: inline-block;
             margin-top: 25px;
-            color: #653D49;
+            color: #80658F;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .users-back:hover {
+            color: #30233F;
         }
 
         @media (max-width: 650px) {
@@ -88,16 +133,23 @@
                 grid-template-columns: 1fr;
             }
 
-            .users-table {
-                overflow-x: auto;
+            .users-page {
+                padding: 15px;
             }
         }
     </style>
 </head>
 <body>
 
+    <nav class="navbar">
+        <h2>Classora</h2>
+        <div>
+            <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        </div>
+    </nav>
+
     <main class="users-page">
-        <p class="small-label">CLASSORA ADMINISTRATION</p>
+        <p class="dashboard-label">CLASSORA ADMINISTRATION</p>
         <h1>User Management</h1>
         <p>Create accounts and manage the users registered in Classora.</p>
 
@@ -117,7 +169,7 @@
 
                 <input type="email" name="email" placeholder="Email address" required>
 
-                <input type="password" name="password" placeholder="Password (minimum 8 characters)" minlength="8" required>
+                <input type="password" name="password" placeholder="Password (minimum 12 characters)" minlength="12" required>
 
                 <select name="role" required>
                     <option value="">Select a role</option>

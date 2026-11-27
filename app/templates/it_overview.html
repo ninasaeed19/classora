@@ -1,0 +1,3 @@
+{% extends "learning_base.html" %}{% block content %}
+<h1>IT system overview</h1><div class="dashboard-card"><h2>Account counts</h2>{% for role, count in counts.items() %}<p>{{ role|capitalize }}: {{ count }}</p>{% endfor %}<p>Courses: {{ course_count }}</p><p>Read-only overview. Course content and grades are restricted.</p></div>
+{% endblock %}

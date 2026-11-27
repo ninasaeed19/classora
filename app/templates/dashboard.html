@@ -13,7 +13,7 @@
         <h2>Classora</h2>
 
         <div>
-            <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('main.dashboard') }}">Dashboard</a><a href="{{ url_for('main.mfa_settings') }}">Security</a>{% if current_user.role in ['admin','lecturer','student'] %}<a href="{{ url_for('main.all_assignments') }}">Assignments</a>{% endif %}
             <form method="POST" action="{{ url_for('main.logout') }}" class="logout-form">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="logout-button">Logout</button>
@@ -31,13 +31,13 @@
 
         <div class="dashboard-card">
             <h2>Account Information</h2>
-
             <p><strong>Name:</strong> {{ user.name }}</p>
             <p><strong>Email:</strong> {{ user.email }}</p>
             <p><strong>Role:</strong> {{ user.role|capitalize }}</p>
         </div>
 
         {% if user.role == "admin" %}
+
             <div class="dashboard-card">
                 <h2>User Management</h2>
                 <p>Create and manage accounts for Classora users.</p>
@@ -45,21 +45,39 @@
                     Manage Users
                 </a>
             </div>
+
+            <div class="dashboard-card">
+                <h2>Course Management</h2>
+                <p>Create courses and assign lecturers.</p>
+                <a href="{{ url_for('main.manage_courses') }}" class="button">
+                    Manage Courses
+                </a>
+            </div>
+
         {% elif user.role == "student" %}
+
             <div class="dashboard-card">
                 <h2>Student Area</h2>
                 <p>You are logged in as a student.</p>
             </div>
+
         {% elif user.role == "lecturer" %}
+
             <div class="dashboard-card">
                 <h2>Lecturer Area</h2>
-                <p>You are logged in as a lecturer.</p>
+                <p>View your assigned courses.</p>
+                <a href="{{ url_for('main.lecturer_courses') }}" class="button">
+                    My Courses
+                </a>
             </div>
+
         {% elif user.role == "it" %}
+
             <div class="dashboard-card">
                 <h2>IT Area</h2>
-                <p>You are logged in as an IT administrator.</p>
+                <p>You are logged in as an IT administrator.</p><a class="button" href="{{ url_for('main.it_overview') }}">System Overview</a>
             </div>
+
         {% endif %}
 
     </div>
